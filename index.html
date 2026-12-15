@@ -5,113 +5,241 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="دفتر محل الغاز">
+    <meta name="apple-mobile-web-app-title" content="دفتر الغاز">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>إدارة محل الغاز</title>
     <style>
-        :root {
-            --primary: #ea580c;
-            --primary-dark: #c2410c;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --warning: #d97706;
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 12px;
+            padding-top: env(safe-area-inset-top, 12px);
+            color: #222;
         }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; padding-bottom: 50px; }
-        .container { max-width: 900px; margin: 0 auto; }
-        
-        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .header h1 { margin: 0; font-size: 1.5rem; color: var(--primary); }
-        .backup-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-        
-        .btn { border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .btn:active { transform: scale(0.97); }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-warning { background: var(--warning); color: white; }
-        .btn-outline { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
-        .btn-sm { padding: 6px 10px; font-size: 0.85rem; }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: #fff;
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        h1 { margin: 0; color: #0056b3; font-size: 23px; }
+        .backup-btns { display: flex; gap: 6px; }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-right: 5px solid #0056b3;
+            padding: 12px;
+            border-radius: 10px;
+        }
+        .stat-card span { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .stat-card strong { font-size: 20px; color: #0056b3; }
+        .form-box {
+            background: #e9ecef;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        input, textarea {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 9px;
+            font-size: 15px;
+            background: #fff;
+            font-family: inherit;
+        }
+        button {
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: 0.15s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-primary { background: #28a745; color: #fff; padding: 12px 20px; font-size: 15px; min-width: 160px; }
+        .btn-tool { background: #6c757d; color: #fff; padding: 10px 14px; font-size: 14px; }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            border: 2px solid #0056b3;
+        }
+        .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+        .filter-btn {
+            background: #e2e6ea;
+            color: #333;
+            padding: 9px 14px;
+            font-size: 14px;
+            border-radius: 20px;
+        }
+        .filter-btn.active { background: #0056b3; color: #fff; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 11px 8px;
+            text-align: center;
+            font-size: 15px;
+        }
+        th { background: #0056b3; color: #fff; white-space: nowrap; }
+        tr:nth-child(even) { background: #fafbfc; }
+        tr.all-clear { background: #eafaf1; }
+        .badge-cyl {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-ok { color: #28a745; font-weight: bold; }
+        .badge-debt { color: #dc3545; font-weight: bold; }
+        .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+        .btn-act { padding: 8px 11px; font-size: 13.5px; color: #fff; border-radius: 8px; }
+        .c-add { background: #17a2b8; }
+        .c-deliv { background: #007bff; }
+        .c-pay { background: #fd7e14; }
+        .c-wa { background: #25D366; }
+        .c-more { background: #495057; }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .stat-card { background: var(--card); padding: 15px; border-radius: 12px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.04); border-bottom: 4px solid var(--primary); }
-        .stat-card.debt { border-color: var(--danger); }
-        .stat-card.paid { border-color: var(--success); }
-        .stat-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
-        .stat-val { font-size: 1.4rem; font-weight: bold; }
-
-        .controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
-        .search-box { flex: 1; min-width: 200px; padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
-        .filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 15px; }
-        .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
-        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .table-wrap { background: var(--card); border-radius: 12px; overflow-x: auto; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        table { width: 100%; border-collapse: collapse; min-width: 600px; }
-        th, td { padding: 12px 15px; text-align: right; border-bottom: 1px solid var(--border); }
-        th { background: #f8fafc; font-weight: bold; color: var(--muted); font-size: 0.9rem; }
-        tr:hover { background: #f8fafc; }
-        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; }
-        .badge-warn { background: #fef3c7; color: #b45309; }
-        .badge-danger { background: #fee2e2; color: #b91c1c; }
-        .badge-success { background: #dcfce7; color: #15803d; }
-
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
-        .modal.show { display: flex; }
-        .modal-content { background: var(--card); width: 100%; max-width: 550px; border-radius: 12px; padding: 20px; max-height: 90vh; overflow-y: auto; position: relative; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; }
-        .modal-header h2 { margin: 0; font-size: 1.25rem; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9rem; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
-        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; padding: 10px; background: #f8fafc; border-radius: 8px; }
-        .backup-box { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px dashed #94a3b8; margin-bottom: 12px; }
+        /* النوافذ المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            border-radius: 14px;
+            padding: 18px;
+            overflow-y: auto;
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .modal-top h2 { margin: 0; font-size: 19px; color: #0056b3; }
+        .btn-close { background: #dc3545; color: #fff; padding: 7px 12px; font-size: 14px; }
+        .profile-edit {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .profile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .op-tag { padding: 3px 8px; border-radius: 6px; font-size: 12.5px; font-weight: bold; }
+        .t-in { background: #fff3cd; color: #856404; }
+        .t-out { background: #cce5ff; color: #004085; }
+        .t-pay { background: #d4edda; color: #155724; }
+        .backup-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .backup-textarea {
+            width: 100%;
+            height: 110px;
+            direction: ltr;
+            font-family: monospace;
+            font-size: 12px;
+            resize: none;
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="header">
+    <div class="header-row">
         <h1>🔥 دفتر محل الغاز</h1>
         <div class="backup-btns">
-            <button class="btn btn-outline" onclick="openBackupModal()">💾 حفظ نسخة</button>
-            <button class="btn btn-outline" onclick="openRestoreModal()">📂 استعادة</button>
+            <button class="btn-tool" style="background:#0056b3;" onclick="openBackupModal()">💾 نسخ احتياطي / استعادة</button>
         </div>
     </div>
 
-    <div class="stats-grid">
+    <div class="stats-bar">
         <div class="stat-card">
-            <div class="stat-title">جرات بانتظار التسليم</div>
-            <div class="stat-val" id="statCylinders">0</div>
+            <span>جرات بانتظار التسليم</span>
+            <strong id="stCyls">0</strong>
         </div>
-        <div class="stat-card">
-            <div class="stat-title">زبائن لم يستلموا</div>
-            <div class="stat-val" id="statPendingUsers">0</div>
+        <div class="stat-card" style="border-color:#ffc107">
+            <span>زبائن لم يستلموا</span>
+            <strong id="stWait" style="color:#d39e00">0</strong>
         </div>
-        <div class="stat-card debt">
-            <div class="stat-title">إجمالي الديون</div>
-            <div class="stat-val" id="statDebt">0</div>
+        <div class="stat-card" style="border-color:#dc3545">
+            <span>إجمالي الديون</span>
+            <strong id="stDebt" style="color:#dc3545">0</strong>
         </div>
-        <div class="stat-card paid">
-            <div class="stat-title">إجمالي المقبوضات</div>
-            <div class="stat-val" id="statPaid">0</div>
+        <div class="stat-card" style="border-color:#28a745">
+            <span>إجمالي المقبوضات</span>
+            <strong id="stPaid" style="color:#28a745">0</strong>
         </div>
     </div>
 
-    <div class="controls">
-        <button class="btn btn-primary" onclick="openAddModal()">+ تسجيل استلام</button>
-        <input type="text" class="search-box" id="searchInput" placeholder="🔍 ابحث باسم الزبون أو رقمه..." oninput="renderTable()">
+    <div class="form-box">
+        <input type="text" id="inName" list="namesList" placeholder="اسم الزبون *" oninput="fillPhone()">
+        <datalist id="namesList"></datalist>
+        <input type="tel" id="inPhone" placeholder="رقم الواتساب (09xxxxxxxx)">
+        <input type="number" id="inCount" placeholder="عدد الجرات *" min="1" inputmode="numeric">
+        <input type="number" id="inTotal" placeholder="الحساب المطلوب *" min="0" inputmode="decimal">
+        <input type="number" id="inPaid" placeholder="المدفوع الآن *" min="0" inputmode="decimal">
+        <button class="btn-primary" onclick="addEntry()">+ تسجيل استلام</button>
     </div>
 
-    <div class="filters">
-        <button class="filter-btn active" onclick="setFilter('all', this)">الكل (<span id="countAll">0</span>)</button>
-        <button class="filter-btn" onclick="setFilter('pending', this)">⏳ لم يستلموا (<span id="countPending">0</span>)</button>
-        <button class="filter-btn" onclick="setFilter('debt', this)">💰 عليهم دين (<span id="countDebt">0</span>)</button>
+    <div class="controls-row">
+        <input type="text" id="search" class="search-input" oninput="render()" placeholder="🔍 ابحث بالاسم أو الرقم...">
+        <div class="filters">
+            <button class="filter-btn active" id="fAll" onclick="setFilter('all')">الكل (<span id="cAll">0</span>)</button>
+            <button class="filter-btn" id="fWait" onclick="setFilter('wait')">⏳ لم يستلموا (<span id="cWait">0</span>)</button>
+            <button class="filter-btn" id="fDebt" onclick="setFilter('debt')">💰 عليهم دين (<span id="cDebt">0</span>)</button>
+        </div>
     </div>
 
     <div class="table-wrap">
@@ -125,82 +253,61 @@
                     <th>الإجراءات السريعة</th>
                 </tr>
             </thead>
-            <tbody id="customersTable"></tbody>
+            <tbody id="tbody"></tbody>
         </table>
     </div>
 </div>
 
-<!-- Modal: تسجيل حركة -->
-<div class="modal" id="txModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2 id="txModalTitle">+ تسجيل استلام جرات</h2>
-            <button class="btn btn-outline btn-sm" onclick="closeModal('txModal')">✖</button>
+<!-- نافذة النسخ الاحتياطي المخصصة لسفاري والآيباد -->
+<div class="modal" id="backupModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h2>💾 النسخ الاحتياطي والاستعادة (آيباد / سفاري)</h2>
+            <button class="btn-close" onclick="closeBackupModal()">إغلاق ✖</button>
         </div>
-        <input type="hidden" id="txType" value="receive">
-        <input type="hidden" id="txCustomerId" value="">
-        
-        <div class="form-group">
-            <label>اسم الزبون *</label>
-            <input type="text" id="txName" list="customersList" placeholder="اكتب اسم الزبون..." onchange="autoFillPhone()">
-            <datalist id="customersList"></datalist>
-        </div>
-        <div class="form-group">
-            <label>رقم الواتساب (اختياري)</label>
-            <input type="tel" id="txPhone" placeholder="مثال: 09xxxxxxxx">
-        </div>
-        <div class="row-2">
-            <div class="form-group">
-                <label id="txCylLabel">عدد الجرات المستلمة (فارغة)</label>
-                <input type="number" id="txCylinders" value="1" min="0">
+        <div class="backup-box">
+            <p style="margin:0; font-size:14px; color:#444;">اختر الطريقة الأنسب لحفظ نسخة من بياناتك على الآيباد أو الفلاشة:</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn-act c-deliv" style="flex:1; padding:12px; font-size:15px;" onclick="shareOrDownloadSafari()">📤 مشاركة / حفظ في الملفات (آيباد)</button>
+                <button class="btn-act c-wa" style="flex:1; padding:12px; font-size:15px;" onclick="copyBackupText()">📋 نسخ البيانات كنص (لإرسالها واتساب)</button>
             </div>
-            <div class="form-group">
-                <label>المبلغ المطلوب (التكلفة)</label>
-                <input type="number" id="txRequired" value="0" min="0">
+
+            <hr style="width:100%; border:0; border-top:1px solid #eee; margin:6px 0;">
+
+            <p style="margin:0; font-size:14px; font-weight:bold; color:#0056b3;">لاستعادة نسخة احتياطية سابقة:</p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn-tool" style="flex:1; padding:12px;" onclick="document.getElementById('fileIn').click()">📂 اختيار ملف (.json / .txt)</button>
+                <input type="file" id="fileIn" hidden accept=".json,.txt,application/json,text/plain" onchange="importData(event)">
             </div>
+            <textarea id="backupText" class="backup-textarea" placeholder="أو الصق نص النسخة الاحتياطية هنا ثم اضغط استعادة من النص..."></textarea>
+            <button class="btn-act c-pay" style="padding:11px; font-size:14px;" onclick="restoreFromText()">🔄 استعادة البيانات من النص أعلاه</button>
         </div>
-        <div class="form-group">
-            <label>المبلغ المدفوع (المقبوض الآن)</label>
-            <input type="number" id="txPaid" value="0" min="0">
-        </div>
-        <div class="form-group">
-            <label>ملاحظة (اختياري)</label>
-            <input type="text" id="txNote" placeholder="أي تفاصيل إضافية...">
-        </div>
-        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveTransaction()">✔ حفظ العملية</button>
     </div>
 </div>
 
-<!-- Modal: ملف الزبون -->
+<!-- نافذة ملف الزبون -->
 <div class="modal" id="profileModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>ملف الزبون</h2>
-            <button class="btn btn-outline btn-sm" onclick="closeModal('profileModal')">إغلاق ✖</button>
+    <div class="modal-card">
+        <div class="modal-top">
+            <h2 id="mTitle">ملف الزبون</h2>
+            <button class="btn-close" onclick="closeModal()">إغلاق ✖</button>
         </div>
-        <input type="hidden" id="profId">
-        <div class="row-2">
-            <div class="form-group">
-                <label>الاسم</label>
-                <input type="text" id="profName">
-            </div>
-            <div class="form-group">
-                <label>رقم الهاتف</label>
-                <input type="tel" id="profPhone">
-            </div>
+
+        <div class="profile-edit">
+            <input type="text" id="editName" placeholder="اسم الزبون">
+            <input type="tel" id="editPhone" placeholder="رقم الواتساب">
+            <button class="btn-act c-deliv" onclick="saveProfile()">💾 حفظ الاسم/الرقم</button>
         </div>
-        <button class="btn btn-outline btn-sm" style="width:100%; justify-content:center;" onclick="updateCustomerInfo()">💾 حفظ الاسم/الرقم</button>
 
         <div class="profile-actions">
-            <button class="btn btn-success btn-sm" onclick="quickActionFromProfile('deliver')">🚚 تسليم جرات</button>
-            <button class="btn btn-warning btn-sm" onclick="quickActionFromProfile('pay')">💵 تسديد دفعة</button>
-            <button class="btn btn-primary btn-sm" onclick="sendWhatsAppStatement()">📄 إرسال كشف الحساب واتساب</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteCustomer()">🗑 حذف الزبون</button>
+            <button class="btn-act c-wa" id="btnStatement" style="flex:1; padding:11px;">📄 إرسال كشف الحساب واتساب</button>
+            <button class="btn-act" style="background:#dc3545; padding:11px;" onclick="deleteCurrentCustomer()">🗑️ حذف الزبون</button>
         </div>
 
-        <h3 style="font-size:1rem; margin-bottom:8px;">سجل الحركات:</h3>
-        <div style="overflow-x:auto;">
-            <table style="min-width:450px; font-size:0.85rem;">
+        <div id="mSummary" style="margin-bottom:10px; font-size:14.5px; font-weight:bold; color:#333;"></div>
+
+        <div class="table-wrap">
+            <table>
                 <thead>
                     <tr>
                         <th>التاريخ</th>
@@ -210,361 +317,302 @@
                         <th>المدفوع</th>
                     </tr>
                 </thead>
-                <tbody id="profHistory"></tbody>
+                <tbody id="mHistory"></tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- Modal: حفظ نسخة احتياطية (مخصص لسفاري والآيباد) -->
-<div class="modal" id="backupModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>💾 حفظ نسخة احتياطية (آيباد / سفاري)</h2>
-            <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✖</button>
-        </div>
-        
-        <div class="backup-box">
-            <p style="margin-top:0; font-size:0.9rem; font-weight:bold;">الطريقة 1: حفظ كملف في الفلاشة أو تطبيق الملفات</p>
-            <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="shareBackupFile()">📤 مشاركة / حفظ في الملفات (Save to Files)</button>
-            <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="downloadSafariFallback()">⬇️ تنزيل مباشر عبر سفاري</button>
-        </div>
-
-        <div class="backup-box" style="margin-bottom:0;">
-            <p style="margin-top:0; font-size:0.9rem; font-weight:bold;">الطريقة 2: نسخ النص احتياطياً (مضمونة 100%)</p>
-            <textarea id="backupOutputText" rows="4" readonly style="font-size:0.8rem; background:#fff; margin-bottom:8px;" onclick="this.select()"></textarea>
-            <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="copyBackupText()">📋 نسخ الكود للحافظة</button>
-        </div>
-    </div>
-</div>
-
-<!-- Modal: استعادة نسخة احتياطية -->
-<div class="modal" id="restoreModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2>📂 استعادة نسخة احتياطية</h2>
-            <button class="btn btn-outline btn-sm" onclick="closeModal('restoreModal')">✖</button>
-        </div>
-        <div class="form-group">
-            <label>الطريقة 1: اختيار ملف النسخة الاحتياطية (.json أو .txt) من الفلاشة أو الملفات</label>
-            <input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" onchange="restoreFromFile(event)">
-        </div>
-        <hr style="border:0; border-top:1px solid var(--border); margin:15px 0;">
-        <div class="form-group">
-            <label>الطريقة 2: لصق كود النسخة الاحتياطية النصي هنا</label>
-            <textarea id="restoreText" rows="5" placeholder="الصق النص المنسوخ هنا..."></textarea>
-        </div>
-        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="restoreFromText()">استعادة من النص</button>
-    </div>
-</div>
-
 <script>
-    const STORAGE_KEY = 'gas_shop_data_v1';
-    let customers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    let currentFilter = 'all';
+    let customers = JSON.parse(localStorage.getItem('gasShopCustomersV3')) || [];
+    let filter = 'all';
+    let activeId = null;
 
-    function saveData() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
-        renderTable();
+    function save() {
+        localStorage.setItem('gasShopCustomersV3', JSON.stringify(customers));
+        const dl = document.getElementById('namesList');
+        dl.innerHTML = customers.map(c => `<option value="${c.name}">`).join('');
     }
 
-    function getCustomerStats(c) {
-        let pendingCyl = 0;
-        let totalReq = 0;
-        let totalPaid = 0;
-        c.history.forEach(h => {
-            if (h.type === 'receive') pendingCyl += Number(h.cylinders || 0);
-            if (h.type === 'deliver') pendingCyl -= Number(h.cylinders || 0);
-            totalReq += Number(h.required || 0);
-            totalPaid += Number(h.paid || 0);
-        });
-        return {
-            pendingCyl,
-            debt: totalReq - totalPaid,
-            totalPaid
+    const cleanName = s => s.trim().replace(/\s+/g, ' ');
+    const nowTime = () => {
+        const d = new Date();
+        return d.toLocaleDateString('ar-SY') + ' ' + d.toLocaleTimeString('ar-SY', {hour:'2-digit', minute:'2-digit'});
+    };
+
+    function fillPhone() {
+        const n = cleanName(document.getElementById('inName').value).toLowerCase();
+        const found = customers.find(c => c.name.toLowerCase() === n);
+        if (found && found.phone) document.getElementById('inPhone').value = found.phone;
+    }
+
+    function sendWA(phone, text) {
+        let p = phone.replace(/\D/g, '');
+        if (p.startsWith('09') && p.length === 10) p = '963' + p.slice(1);
+        else if (p.startsWith('00')) p = p.slice(2);
+        const msg = encodeURIComponent(text);
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            window.location.href = `whatsapp://send?phone=${p}&text=${msg}`;
+        } else {
+            window.open(`https://wa.me/${p}?text=${msg}`, '_blank');
+        }
+    }
+
+    function addEntry() {
+        const name = cleanName(document.getElementById('inName').value);
+        const phone = document.getElementById('inPhone').value.trim();
+        const count = parseInt(document.getElementById('inCount').value);
+        const total = parseFloat(document.getElementById('inTotal').value);
+        const paid = parseFloat(document.getElementById('inPaid').value);
+
+        if (!name || isNaN(count) || count <= 0 || isNaN(total) || total < 0 || isNaN(paid) || paid < 0) {
+            return alert("يرجى تعبئة الاسم، عدد الجرات، الحساب، والمدفوع بشكل صحيح.");
+        }
+
+        const t = nowTime();
+        let c = customers.find(x => x.name.toLowerCase() === name.toLowerCase());
+
+        if (c) {
+            if (phone) c.phone = phone;
+            c.remainingCylinders += count;
+            c.totalBilled += total;
+            c.totalPaid += paid;
+            c.lastActivity = t;
+            c.history.unshift({ date: t, type: 'in', typeLabel: 'استلام فارغ', cylinders: `+${count}`, billed: total, paid: paid });
+        } else {
+            c = {
+                id: Date.now(),
+                name, phone,
+                remainingCylinders: count,
+                totalBilled: total,
+                totalPaid: paid,
+                lastActivity: t,
+                history: [{ date: t, type: 'in', typeLabel: 'استلام فارغ', cylinders: `+${count}`, billed: total, paid: paid }]
+            };
+        }
+
+        customers = [c, ...customers.filter(x => x.id !== c.id)];
+        save();
+        render();
+
+        ['inName', 'inPhone', 'inCount', 'inTotal', 'inPaid'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function quickFill(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('inName').value = c.name;
+        document.getElementById('inPhone').value = c.phone || '';
+        document.getElementById('inCount').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deliver(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        let q = prompt(`الزبون: ${c.name}\nالمتبقي له: ${c.remainingCylinders} جرة\nكم جرة ممتلئة ستسلمه الآن؟`, c.remainingCylinders);
+        if (q === null) return;
+        q = parseInt(q);
+        if (isNaN(q) || q <= 0 || q > c.remainingCylinders) return alert("عدد غير صحيح!");
+
+        const t = nowTime();
+        c.remainingCylinders -= q;
+        c.lastActivity = t;
+        c.history.unshift({ date: t, type: 'out', typeLabel: 'تسليم ممتلئ', cylinders: `-${q}`, billed: 0, paid: 0 });
+        save();
+        render();
+    }
+
+    function payDebt(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        const debt = c.totalBilled - c.totalPaid;
+        let p = prompt(`الزبون: ${c.name}\nالدين المتبقي: ${debt}\nكم دفع الآن؟`, debt > 0 ? debt : '');
+        if (p === null) return;
+        p = parseFloat(p);
+        if (isNaN(p) || p <= 0) return alert("مبلغ غير صحيح!");
+
+        const t = nowTime();
+        c.totalPaid += p;
+        c.lastActivity = t;
+        c.history.unshift({ date: t, type: 'pay', typeLabel: 'دفعة مالية', cylinders: '-', billed: 0, paid: p });
+        save();
+        render();
+    }
+
+    function notifyReady(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c || !c.phone) return;
+        const debt = c.totalBilled - c.totalPaid;
+        let msg = `مرحباً ${c.name}، جرات الغاز الخاصة بك (${c.remainingCylinders} جرة) قد وصلت وهي جاهزة للاستلام.`;
+        if (debt > 0) msg += ` (المتبقي من الحساب: ${debt.toLocaleString()})`;
+        sendWA(c.phone, msg);
+    }
+
+    function openProfile(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        activeId = id;
+        const debt = c.totalBilled - c.totalPaid;
+
+        document.getElementById('mTitle').innerText = `ملف: ${c.name}`;
+        document.getElementById('editName').value = c.name;
+        document.getElementById('editPhone').value = c.phone || '';
+        document.getElementById('mSummary').innerText = `إجمالي الحساب: ${c.totalBilled.toLocaleString()} | المدفوع: ${c.totalPaid.toLocaleString()} | الدين المتبقي: ${debt.toLocaleString()}`;
+
+        const stBtn = document.getElementById('btnStatement');
+        stBtn.style.display = c.phone ? 'inline-block' : 'none';
+        stBtn.onclick = () => {
+            let msg = `📋 *كشف حساب: ${c.name}*\n`;
+            msg += `• الجرات المتبقية: *${c.remainingCylinders}*\n`;
+            msg += `• إجمالي الحساب: ${c.totalBilled.toLocaleString()}\n`;
+            msg += `• المدفوع: ${c.totalPaid.toLocaleString()}\n`;
+            msg += `• المتبقي (دين): *${debt.toLocaleString()}*\n──────────\n`;
+            c.history.slice(0, 12).forEach((h, i) => {
+                let d = [];
+                if (h.cylinders !== '-') d.push(`جرات(${h.cylinders})`);
+                if (h.billed > 0) d.push(`حساب:${h.billed.toLocaleString()}`);
+                if (h.paid > 0) d.push(`دفع:${h.paid.toLocaleString()}`);
+                msg += `${i+1}. [${h.date}] ${h.typeLabel} ${d.join(' ')}
+`;
+            });
+            sendWA(c.phone, msg);
         };
+
+        document.getElementById('mHistory').innerHTML = c.history.map(h => {
+            const cls = h.type === 'out' ? 't-out' : (h.type === 'pay' ? 't-pay' : 't-in');
+            return `<tr>
+                <td dir="ltr" style="font-size:13px">${h.date}</td>
+                <td><span class="op-tag ${cls}">${h.typeLabel}</span></td>
+                <td><strong>${h.cylinders}</strong></td>
+                <td>${h.billed > 0 ? h.billed.toLocaleString() : '-'}</td>
+                <td>${h.paid > 0 ? h.paid.toLocaleString() : '-'}</td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('profileModal').style.display = 'flex';
     }
 
-    function renderTable() {
-        const tbody = document.getElementById('customersTable');
-        const datalist = document.getElementById('customersList');
-        const search = document.getElementById('searchInput').value.trim().toLowerCase();
-        
-        tbody.innerHTML = '';
-        datalist.innerHTML = '';
+    function saveProfile() {
+        const c = customers.find(x => x.id === activeId);
+        if (!c) return;
+        const newName = cleanName(document.getElementById('editName').value);
+        const newPhone = document.getElementById('editPhone').value.trim();
+        if (!newName) return alert("الاسم مطلوب!");
+        if (customers.some(x => x.id !== activeId && x.name.toLowerCase() === newName.toLowerCase())) {
+            return alert("هذا الاسم موجود لزبون آخر!");
+        }
+        c.name = newName;
+        c.phone = newPhone;
+        save();
+        render();
+        openProfile(activeId);
+        alert("تم حفظ التعديل.");
+    }
 
-        let globalCyl = 0, globalPendingUsers = 0, globalDebt = 0, globalPaid = 0;
-        let cAll = 0, cPending = 0, cDebt = 0;
+    function deleteCurrentCustomer() {
+        const c = customers.find(x => x.id === activeId);
+        if (!c) return;
+        if (confirm(`حذف حساب "${c.name}" نهائياً؟`)) {
+            customers = customers.filter(x => x.id !== activeId);
+            save();
+            render();
+            closeModal();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('profileModal').style.display = 'none';
+        activeId = null;
+    }
+
+    function setFilter(f) {
+        filter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(f === 'all' ? 'fAll' : (f === 'wait' ? 'fWait' : 'fDebt')).classList.add('active');
+        render();
+    }
+
+    function render() {
+        const q = document.getElementById('search').value.toLowerCase();
+        let stCyls = 0, stWait = 0, stDebt = 0, stPaid = 0, cDebt = 0;
 
         customers.forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c.name;
-            datalist.appendChild(opt);
+            const debt = c.totalBilled - c.totalPaid;
+            stCyls += c.remainingCylinders;
+            stPaid += c.totalPaid;
+            if (debt > 0) { stDebt += debt; cDebt++; }
+            if (c.remainingCylinders > 0) stWait++;
+        });
 
-            const stats = getCustomerStats(c);
-            globalCyl += Math.max(0, stats.pendingCyl);
-            if (stats.pendingCyl > 0) globalPendingUsers++;
-            globalDebt += Math.max(0, stats.debt);
-            globalPaid += stats.totalPaid;
+        document.getElementById('stCyls').innerText = stCyls;
+        document.getElementById('stWait').innerText = stWait;
+        document.getElementById('stDebt').innerText = stDebt.toLocaleString();
+        document.getElementById('stPaid').innerText = stPaid.toLocaleString();
+        document.getElementById('cAll').innerText = customers.length;
+        document.getElementById('cWait').innerText = stWait;
+        document.getElementById('cDebt').innerText = cDebt;
 
-            cAll++;
-            if (stats.pendingCyl > 0) cPending++;
-            if (stats.debt > 0) cDebt++;
-
-            if (currentFilter === 'pending' && stats.pendingCyl <= 0) return;
-            if (currentFilter === 'debt' && stats.debt <= 0) return;
-            if (search && !c.name.toLowerCase().includes(search) && !(c.phone && c.phone.includes(search))) return;
-
-            const lastTx = c.history[c.history.length - 1];
-            const lastDate = lastTx ? lastTx.date : '-';
-
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
+        const rows = customers.filter(c => {
+            const debt = c.totalBilled - c.totalPaid;
+            if (filter === 'wait' && c.remainingCylinders <= 0) return false;
+            if (filter === 'debt' && debt <= 0) return false;
+            return c.name.toLowerCase().includes(q) || (c.phone && c.phone.includes(q));
+        }).map(c => {
+            const debt = c.totalBilled - c.totalPaid;
+            const clear = c.remainingCylinders === 0 && debt <= 0;
+            return `<tr class="${clear ? 'all-clear' : ''}">
+                <td><strong>${c.name}</strong><div style="font-size:12px;color:#666" dir="ltr">${c.phone || ''}</div></td>
+                <td>${c.remainingCylinders > 0 ? `<span class="badge-cyl">${c.remainingCylinders} جرة</span>` : `<span class="badge-ok">0 (مستلم)</span>`}</td>
+                <td>${debt > 0 ? `<span class="badge-debt">${debt.toLocaleString()}</span>` : `<span class="badge-ok">خالص</span>`}</td>
+                <td dir="ltr" style="font-size:12.5px;color:#555">${c.lastActivity}</td>
                 <td>
-                    <strong>${c.name}</strong>
-                    ${c.phone ? `<br><small style="color:var(--muted)">${c.phone}</small>` : ''}
-                </td>
-                <td><span class="badge ${stats.pendingCyl > 0 ? 'badge-warn' : 'badge-success'}">${stats.pendingCyl} جرة</span></td>
-                <td><span class="badge ${stats.debt > 0 ? 'badge-danger' : 'badge-success'}">${stats.debt}</span></td>
-                <td style="font-size:0.85rem; color:var(--muted)">${lastDate}</td>
-                <td>
-                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                        <button class="btn btn-success btn-sm" onclick="openQuickModal('deliver', '${c.id}')">تسليم</button>
-                        <button class="btn btn-warning btn-sm" onclick="openQuickModal('pay', '${c.id}')">تسديد</button>
-                        <button class="btn btn-outline btn-sm" onclick="openProfile('${c.id}')">ملف</button>
+                    <div class="actions-cell">
+                        <button class="btn-act c-add" onclick="quickFill(${c.id})">+ جرات</button>
+                        ${c.remainingCylinders > 0 ? `<button class="btn-act c-deliv" onclick="deliver(${c.id})">تسليم</button>` : ''}
+                        ${debt > 0 ? `<button class="btn-act c-pay" onclick="payDebt(${c.id})">دفعة</button>` : ''}
+                        ${c.phone ? `<button class="btn-act c-wa" onclick="notifyReady(${c.id})">واتساب 📲</button>` : ''}
+                        <button class="btn-act c-more" onclick="openProfile(${c.id})">السجل / تعديل ⚙️</button>
                     </div>
                 </td>
-            `;
-            tbody.appendChild(tr);
-        });
+            </tr>`;
+        }).join('');
 
-        document.getElementById('statCylinders').innerText = globalCyl;
-        document.getElementById('statPendingUsers').innerText = globalPendingUsers;
-        document.getElementById('statDebt').innerText = globalDebt;
-        document.getElementById('statPaid').innerText = globalPaid;
-
-        document.getElementById('countAll').innerText = cAll;
-        document.getElementById('countPending').innerText = cPending;
-        document.getElementById('countDebt').innerText = cDebt;
+        document.getElementById('tbody').innerHTML = rows || `<tr><td colspan="5" style="padding:20px;color:#777">لا توجد سجلات مطابقة</td></tr>`;
     }
 
-    function setFilter(f, btn) {
-        currentFilter = f;
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderTable();
-    }
-
-    function openAddModal() {
-        document.getElementById('txModalTitle').innerText = '+ تسجيل استلام جرات';
-        document.getElementById('txType').value = 'receive';
-        document.getElementById('txCustomerId').value = '';
-        document.getElementById('txName').value = '';
-        document.getElementById('txPhone').value = '';
-        document.getElementById('txCylLabel').innerText = 'عدد الجرات المستلمة (فارغة)';
-        document.getElementById('txCylinders').value = 1;
-        document.getElementById('txRequired').value = 0;
-        document.getElementById('txPaid').value = 0;
-        document.getElementById('txNote').value = '';
-        document.getElementById('txModal').classList.add('show');
-    }
-
-    function openQuickModal(type, custId) {
-        const c = customers.find(x => x.id === custId);
-        if (!c) return;
-        const stats = getCustomerStats(c);
-
-        document.getElementById('txType').value = type;
-        document.getElementById('txCustomerId').value = c.id;
-        document.getElementById('txName').value = c.name;
-        document.getElementById('txPhone').value = c.phone || '';
-        document.getElementById('txRequired').value = 0;
-        document.getElementById('txPaid').value = 0;
-        document.getElementById('txNote').value = '';
-
-        if (type === 'deliver') {
-            document.getElementById('txModalTitle').innerText = '🚚 تسليم جرات ممتلئة';
-            document.getElementById('txCylLabel').innerText = 'عدد الجرات المسلمة للزبون';
-            document.getElementById('txCylinders').value = Math.max(1, stats.pendingCyl);
-        } else if (type === 'pay') {
-            document.getElementById('txModalTitle').innerText = '💵 تسديد دفعة مالية';
-            document.getElementById('txCylLabel').innerText = 'عدد الجرات (0 للدفع فقط)';
-            document.getElementById('txCylinders').value = 0;
-            document.getElementById('txPaid').value = Math.max(0, stats.debt);
-        }
-        document.getElementById('txModal').classList.add('show');
-    }
-
-    function autoFillPhone() {
-        const name = document.getElementById('txName').value.trim();
-        const found = customers.find(c => c.name === name);
-        if (found && found.phone) {
-            document.getElementById('txPhone').value = found.phone;
-        }
-    }
-
-    function saveTransaction() {
-        const type = document.getElementById('txType').value;
-        const name = document.getElementById('txName').value.trim();
-        const phone = document.getElementById('txPhone').value.trim();
-        const cylinders = Number(document.getElementById('txCylinders').value) || 0;
-        const required = Number(document.getElementById('txRequired').value) || 0;
-        const paid = Number(document.getElementById('txPaid').value) || 0;
-        const note = document.getElementById('txNote').value.trim();
-
-        if (!name) { alert('يرجى إدخال اسم الزبون'); return; }
-
-        let customer = customers.find(c => c.name === name);
-        if (!customer) {
-            customer = { id: 'c_' + Date.now(), name, phone, history: [] };
-            customers.unshift(customer);
-        } else if (phone) {
-            customer.phone = phone;
-        }
-
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('ar-EG') + ' ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
-
-        customer.history.push({
-            date: dateStr,
-            type,
-            cylinders,
-            required,
-            paid,
-            note
-        });
-
-        saveData();
-        closeModal('txModal');
-    }
-
-    function openProfile(custId) {
-        const c = customers.find(x => x.id === custId);
-        if (!c) return;
-        document.getElementById('profId').value = c.id;
-        document.getElementById('profName').value = c.name;
-        document.getElementById('profPhone').value = c.phone || '';
-
-        const tbody = document.getElementById('profHistory');
-        tbody.innerHTML = '';
-        const typeNames = { receive: 'استلام فارغة', deliver: 'تسليم ممتلئة', pay: 'دفعة مالية' };
-
-        [...c.history].reverse().forEach(h => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${h.date}</td>
-                <td>${typeNames[h.type] || h.type} ${h.note ? `<br><small>(${h.note})</small>` : ''}</td>
-                <td>${h.cylinders}</td>
-                <td>${h.required}</td>
-                <td>${h.paid}</td>
-            `;
-            tbody.appendChild(tr);
-        });
-
-        document.getElementById('profileModal').classList.add('show');
-    }
-
-    function quickActionFromProfile(type) {
-        const id = document.getElementById('profId').value;
-        closeModal('profileModal');
-        openQuickModal(type, id);
-    }
-
-    function updateCustomerInfo() {
-        const id = document.getElementById('profId').value;
-        const c = customers.find(x => x.id === id);
-        if (!c) return;
-        const newName = document.getElementById('profName').value.trim();
-        if (!newName) return alert('الاسم لا يمكن أن يكون فارغاً');
-        c.name = newName;
-        c.phone = document.getElementById('profPhone').value.trim();
-        saveData();
-        alert('تم تحديث بيانات الزبون بنجاح');
-    }
-
-    function deleteCustomer() {
-        if (!confirm('هل أنت متأكد من حذف هذا الزبون وجميع حركاته نهائياً؟')) return;
-        const id = document.getElementById('profId').value;
-        customers = customers.filter(x => x.id !== id);
-        saveData();
-        closeModal('profileModal');
-    }
-
-    function sendWhatsAppStatement() {
-        const id = document.getElementById('profId').value;
-        const c = customers.find(x => x.id === id);
-        if (!c) return;
-        const stats = getCustomerStats(c);
-
-        let msg = `*كشف حساب - محل الغاز*\n`;
-        msg += `الزبون: *${c.name}*\n`;
-        msg += `------------------------\n`;
-        msg += `🔥 الجرات المتبقية للتسليم: *${stats.pendingCyl}*\n`;
-        msg += `💰 الدين المتبقي: *${stats.debt}*\n`;
-        msg += `------------------------\n`;
-        msg += `شكراً لتعاملكم معنا.`;
-
-        let phone = (c.phone || '').replace(/\D/g, '');
-        if (phone.startsWith('09')) phone = '963' + phone.substring(1);
-
-        const url = phone 
-            ? `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`
-            : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
-        window.location.href = url;
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).classList.remove('show');
-    }
-
-    // ==========================================
-    // نظام النسخ الاحتياطي المخصص لسفاري والآيباد
-    // ==========================================
+    // --- دوال النسخ الاحتياطي المتوافقة مع سفاري والآيباد ---
     function openBackupModal() {
-        if (customers.length === 0) {
-            alert('لا توجد بيانات لحفظها حالياً!');
-            return;
-        }
-        const dataStr = JSON.stringify(customers, null, 2);
-        document.getElementById('backupOutputText').value = dataStr;
-        document.getElementById('backupModal').classList.add('show');
+        document.getElementById('backupText').value = JSON.stringify(customers);
+        document.getElementById('backupModal').style.display = 'flex';
     }
 
-    async function shareBackupFile() {
-        const dataStr = JSON.stringify(customers, null, 2);
-        const dateTag = new Date().toISOString().slice(0, 10);
-        const fileName = `gas_backup_${dateTag}.json`;
+    function closeBackupModal() {
+        document.getElementById('backupModal').style.display = 'none';
+    }
 
-        try {
-            const file = new File([dataStr], fileName, { type: 'text/plain' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    async function shareOrDownloadSafari() {
+        const jsonStr = JSON.stringify(customers, null, 2);
+        const fileName = `دفتر_الغاز_${new Date().toISOString().slice(0,10)}.json`;
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const file = new File([blob], fileName, { type: 'application/json' });
+
+        // استخدام قائمة المشاركة الأصلية في آيباد/سفاري (تدعم الحفظ في الملفات أو الفلاشة مباشرة)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
                 await navigator.share({
                     files: [file],
-                    title: 'نسخة احتياطية - دفتر محل الغاز'
+                    title: 'نسخة احتياطية - دفتر الغاز'
                 });
                 return;
-            } else if (navigator.share) {
-                await navigator.share({
-                    title: 'نسخة احتياطية - دفتر محل الغاز',
-                    text: dataStr
-                });
-                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return;
             }
-        } catch (err) {
-            if (err.name === 'AbortError') return;
         }
-        downloadSafariFallback();
-    }
 
-    function downloadSafariFallback() {
-        const dataStr = JSON.stringify(customers, null, 2);
-        const dateTag = new Date().toISOString().slice(0, 10);
-        const fileName = `gas_backup_${dateTag}.json`;
-        
-        const blob = new Blob([dataStr], { type: 'application/octet-stream' });
+        // بديل التنزيل عبر Blob URL متوافق مع سفاري
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.style.display = 'none';
         a.href = url;
         a.download = fileName;
         document.body.appendChild(a);
@@ -575,61 +623,65 @@
         }, 1000);
     }
 
-    function copyBackupText() {
-        const textarea = document.getElementById('backupOutputText');
-        textarea.select();
-        textarea.setSelectionRange(0, 999999);
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(textarea.value).then(() => {
-                alert('✅ تم نسخ كود النسخة الاحتياطية بنجاح! يمكنك الآن لصقه في الملاحظات أو إرساله لنفسك.');
-            }).catch(() => {
-                document.execCommand('copy');
-                alert('✅ تم نسخ الكود!');
-            });
-        } else {
+    async function copyBackupText() {
+        const text = JSON.stringify(customers);
+        try {
+            await navigator.clipboard.writeText(text);
+            alert("✅ تم نسخ بيانات النسخة الاحتياطية للحافظة! يمكنك الآن لصقها وحفظها في الملاحظات أو إرسالها لنفسك على واتساب.");
+        } catch {
+            const ta = document.getElementById('backupText');
+            ta.value = text;
+            ta.select();
             document.execCommand('copy');
-            alert('✅ تم نسخ الكود!');
+            alert("✅ تم نسخ البيانات! الصقها في تطبيق الملاحظات أو واتساب لحفظها.");
         }
-    }
-
-    function openRestoreModal() {
-        document.getElementById('restoreFile').value = '';
-        document.getElementById('restoreText').value = '';
-        document.getElementById('restoreModal').classList.add('show');
-    }
-
-    function restoreFromFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            processRestoreData(e.target.result);
-        };
-        reader.readAsText(file);
     }
 
     function restoreFromText() {
-        const text = document.getElementById('restoreText').value.trim();
-        if (!text) return alert('يرجى لصق نص النسخة الاحتياطية أولاً');
-        processRestoreData(text);
-    }
-
-    function processRestoreData(jsonStr) {
+        const raw = document.getElementById('backupText').value.trim();
+        if (!raw) return alert("يرجى لصق نص النسخة الاحتياطية في المربع أولاً.");
         try {
-            const parsed = JSON.parse(jsonStr);
-            if (!Array.isArray(parsed)) throw new Error('صيغة غير صحيحة');
-            if (confirm(`تم العثور على (${parsed.length}) زبون في النسخة الاحتياطية. هل تريد استبدال البيانات الحالية بها؟`)) {
-                customers = parsed;
-                saveData();
-                closeModal('restoreModal');
-                alert('✅ تمت استعادة البيانات بنجاح!');
+            const data = JSON.parse(raw);
+            if (Array.isArray(data)) {
+                customers = data;
+                save();
+                render();
+                closeBackupModal();
+                alert("✅ تمت استعادة البيانات بنجاح!");
+            } else {
+                alert("النص المدخل ليس نسخة احتياطية صالحة.");
             }
-        } catch (err) {
-            alert('❌ خطأ: الملف أو النص غير صالح للاستعادة.');
+        } catch {
+            alert("خطأ في قراءة النص، تأكد من نسخه بالكامل دون نقص.");
         }
     }
 
-    renderTable();
+    function importData(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                    customers = data;
+                    save();
+                    render();
+                    closeBackupModal();
+                    alert("✅ تمت استعادة البيانات من الملف بنجاح!");
+                } else {
+                    alert("ملف غير صالح.");
+                }
+            } catch {
+                alert("ملف غير صالح.");
+            }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+    }
+
+    save();
+    render();
 </script>
 </body>
 </html>
