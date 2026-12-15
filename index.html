@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="دفتر الغاز">
+    <meta name="apple-mobile-web-app-title" content="دفتر محل الغاز">
     <title>إدارة محل الغاز</title>
     <style>
         :root {
@@ -70,6 +70,7 @@
         .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; padding: 10px; background: #f8fafc; border-radius: 8px; }
+        .backup-box { background: #f1f5f9; padding: 12px; border-radius: 8px; border: 1px dashed #94a3b8; margin-bottom: 12px; }
     </style>
 </head>
 <body>
@@ -78,7 +79,7 @@
     <div class="header">
         <h1>🔥 دفتر محل الغاز</h1>
         <div class="backup-btns">
-            <button class="btn btn-outline" onclick="exportBackup()">💾 حفظ نسخة</button>
+            <button class="btn btn-outline" onclick="openBackupModal()">💾 حفظ نسخة</button>
             <button class="btn btn-outline" onclick="openRestoreModal()">📂 استعادة</button>
         </div>
     </div>
@@ -129,6 +130,7 @@
     </div>
 </div>
 
+<!-- Modal: تسجيل حركة -->
 <div class="modal" id="txModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -169,6 +171,7 @@
     </div>
 </div>
 
+<!-- Modal: ملف الزبون -->
 <div class="modal" id="profileModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -213,6 +216,29 @@
     </div>
 </div>
 
+<!-- Modal: حفظ نسخة احتياطية (مخصص لسفاري والآيباد) -->
+<div class="modal" id="backupModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>💾 حفظ نسخة احتياطية (آيباد / سفاري)</h2>
+            <button class="btn btn-outline btn-sm" onclick="closeModal('backupModal')">✖</button>
+        </div>
+        
+        <div class="backup-box">
+            <p style="margin-top:0; font-size:0.9rem; font-weight:bold;">الطريقة 1: حفظ كملف في الفلاشة أو تطبيق الملفات</p>
+            <button class="btn btn-primary" style="width:100%; justify-content:center; margin-bottom:8px;" onclick="shareBackupFile()">📤 مشاركة / حفظ في الملفات (Save to Files)</button>
+            <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="downloadSafariFallback()">⬇️ تنزيل مباشر عبر سفاري</button>
+        </div>
+
+        <div class="backup-box" style="margin-bottom:0;">
+            <p style="margin-top:0; font-size:0.9rem; font-weight:bold;">الطريقة 2: نسخ النص احتياطياً (مضمونة 100%)</p>
+            <textarea id="backupOutputText" rows="4" readonly style="font-size:0.8rem; background:#fff; margin-bottom:8px;" onclick="this.select()"></textarea>
+            <button class="btn btn-success" style="width:100%; justify-content:center;" onclick="copyBackupText()">📋 نسخ الكود للحافظة</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: استعادة نسخة احتياطية -->
 <div class="modal" id="restoreModal">
     <div class="modal-content">
         <div class="modal-header">
@@ -220,8 +246,8 @@
             <button class="btn btn-outline btn-sm" onclick="closeModal('restoreModal')">✖</button>
         </div>
         <div class="form-group">
-            <label>الطريقة 1: اختيار ملف النسخة الاحتياطية (.json) من الفلاشة أو الملفات</label>
-            <input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreFromFile(event)">
+            <label>الطريقة 1: اختيار ملف النسخة الاحتياطية (.json أو .txt) من الفلاشة أو الملفات</label>
+            <input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" onchange="restoreFromFile(event)">
         </div>
         <hr style="border:0; border-top:1px solid var(--border); margin:15px 0;">
         <div class="form-group">
@@ -491,45 +517,78 @@
         document.getElementById(id).classList.remove('show');
     }
 
-    async function exportBackup() {
+    // ==========================================
+    // نظام النسخ الاحتياطي المخصص لسفاري والآيباد
+    // ==========================================
+    function openBackupModal() {
         if (customers.length === 0) {
             alert('لا توجد بيانات لحفظها حالياً!');
             return;
         }
+        const dataStr = JSON.stringify(customers, null, 2);
+        document.getElementById('backupOutputText').value = dataStr;
+        document.getElementById('backupModal').classList.add('show');
+    }
 
+    async function shareBackupFile() {
         const dataStr = JSON.stringify(customers, null, 2);
         const dateTag = new Date().toISOString().slice(0, 10);
         const fileName = `gas_backup_${dateTag}.json`;
 
         try {
-            const file = new File([dataStr], fileName, { type: 'application/json' });
+            const file = new File([dataStr], fileName, { type: 'text/plain' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({
                     files: [file],
-                    title: 'نسخة احتياطية - دفتر الغاز',
+                    title: 'نسخة احتياطية - دفتر محل الغاز'
+                });
+                return;
+            } else if (navigator.share) {
+                await navigator.share({
+                    title: 'نسخة احتياطية - دفتر محل الغاز',
+                    text: dataStr
                 });
                 return;
             }
         } catch (err) {
             if (err.name === 'AbortError') return;
         }
+        downloadSafariFallback();
+    }
 
-        try {
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
+    function downloadSafariFallback() {
+        const dataStr = JSON.stringify(customers, null, 2);
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const fileName = `gas_backup_${dateTag}.json`;
+        
+        const blob = new Blob([dataStr], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-        } catch (e) {}
+        }, 1000);
+    }
 
+    function copyBackupText() {
+        const textarea = document.getElementById('backupOutputText');
+        textarea.select();
+        textarea.setSelectionRange(0, 999999);
         if (navigator.clipboard) {
-            navigator.clipboard.writeText(dataStr).then(() => {
-                alert('✅ تم نسخ بيانات النسخة الاحتياطية إلى الحافظة بنجاح!\n\nإذا لم تظهر لك نافذة حفظ الملف، افتح تطبيق "الملاحظات" (Notes) واعمل (لصق) لحفظها، أو اختر "حفظ في الملفات" إذا ظهرت القائمة.');
-            }).catch(() => {});
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                alert('✅ تم نسخ كود النسخة الاحتياطية بنجاح! يمكنك الآن لصقه في الملاحظات أو إرساله لنفسك.');
+            }).catch(() => {
+                document.execCommand('copy');
+                alert('✅ تم نسخ الكود!');
+            });
+        } else {
+            document.execCommand('copy');
+            alert('✅ تم نسخ الكود!');
         }
     }
 
