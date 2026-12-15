@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>إدارة محل الغاز</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 12px;
+            color: #222;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: #fff;
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        h1 { margin: 0; color: #0056b3; font-size: 23px; }
+        .backup-btns { display: flex; gap: 6px; }
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-right: 5px solid #0056b3;
+            padding: 12px;
+            border-radius: 10px;
+        }
+        .stat-card span { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+        .stat-card strong { font-size: 20px; color: #0056b3; }
+        .form-box {
+            background: #e9ecef;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        input {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 9px;
+            font-size: 15px;
+            background: #fff;
+        }
+        button {
+            border: none;
+            border-radius: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: 0.15s;
+        }
+        button:active { transform: scale(0.97); }
+        .btn-primary { background: #28a745; color: #fff; padding: 12px 20px; font-size: 15px; min-width: 160px; }
+        .btn-tool { background: #6c757d; color: #fff; padding: 8px 12px; font-size: 13px; }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            border: 2px solid #0056b3;
+        }
+        .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+        .filter-btn {
+            background: #e2e6ea;
+            color: #333;
+            padding: 9px 14px;
+            font-size: 14px;
+            border-radius: 20px;
+        }
+        .filter-btn.active { background: #0056b3; color: #fff; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 11px 8px;
+            text-align: center;
+            font-size: 15px;
+        }
+        th { background: #0056b3; color: #fff; white-space: nowrap; }
+        tr:nth-child(even) { background: #fafbfc; }
+        tr.all-clear { background: #eafaf1; }
+        .badge-cyl {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-ok { color: #28a745; font-weight: bold; }
+        .badge-debt { color: #dc3545; font-weight: bold; }
+        .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+        .btn-act { padding: 8px 11px; font-size: 13.5px; color: #fff; border-radius: 8px; }
+        .c-add { background: #17a2b8; }
+        .c-deliv { background: #007bff; }
+        .c-pay { background: #fd7e14; }
+        .c-wa { background: #25D366; }
+        .c-more { background: #495057; }
+
+        /* النوافذ المنبثقة */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-card {
+            background: #fff;
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            border-radius: 14px;
+            padding: 18px;
+            overflow-y: auto;
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .modal-top h2 { margin: 0; font-size: 19px; color: #0056b3; }
+        .btn-close { background: #dc3545; color: #fff; padding: 7px 12px; font-size: 14px; }
+        .profile-edit {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .profile-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .op-tag { padding: 3px 8px; border-radius: 6px; font-size: 12.5px; font-weight: bold; }
+        .t-in { background: #fff3cd; color: #856404; }
+        .t-out { background: #cce5ff; color: #004085; }
+        .t-pay { background: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-row">
+        <h1>🔥 دفتر محل الغاز</h1>
+        <div class="backup-btns">
+            <button class="btn-tool" onclick="exportData()">💾 حفظ نسخة</button>
+            <button class="btn-tool" onclick="document.getElementById('fileIn').click()">📂 استعادة</button>
+            <input type="file" id="fileIn" hidden accept=".json" onchange="importData(event)">
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <span>جرات بانتظار التسليم</span>
+            <strong id="stCyls">0</strong>
+        </div>
+        <div class="stat-card" style="border-color:#ffc107">
+            <span>زبائن لم يستلموا</span>
+            <strong id="stWait" style="color:#d39e00">0</strong>
+        </div>
+        <div class="stat-card" style="border-color:#dc3545">
+            <span>إجمالي الديون</span>
+            <strong id="stDebt" style="color:#dc3545">0</strong>
+        </div>
+        <div class="stat-card" style="border-color:#28a745">
+            <span>إجمالي المقبوضات</span>
+            <strong id="stPaid" style="color:#28a745">0</strong>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <input type="text" id="inName" list="namesList" placeholder="اسم الزبون *" oninput="fillPhone()">
+        <datalist id="namesList"></datalist>
+        <input type="tel" id="inPhone" placeholder="رقم الواتساب (09xxxxxxxx)">
+        <input type="number" id="inCount" placeholder="عدد الجرات *" min="1" inputmode="numeric">
+        <input type="number" id="inTotal" placeholder="الحساب المطلوب *" min="0" inputmode="decimal">
+        <input type="number" id="inPaid" placeholder="المدفوع الآن *" min="0" inputmode="decimal">
+        <button class="btn-primary" onclick="addEntry()">+ تسجيل استلام</button>
+    </div>
+
+    <div class="controls-row">
+        <input type="text" id="search" class="search-input" oninput="render()" placeholder="🔍 ابحث بالاسم أو الرقم...">
+        <div class="filters">
+            <button class="filter-btn active" id="fAll" onclick="setFilter('all')">الكل (<span id="cAll">0</span>)</button>
+            <button class="filter-btn" id="fWait" onclick="setFilter('wait')">⏳ لم يستلموا (<span id="cWait">0</span>)</button>
+            <button class="filter-btn" id="fDebt" onclick="setFilter('debt')">💰 عليهم دين (<span id="cDebt">0</span>)</button>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>الزبون</th>
+                    <th>الجرات المتبقية</th>
+                    <th>الدين المتبقي</th>
+                    <th>آخر حركة</th>
+                    <th>الإجراءات السريعة</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- نافذة ملف الزبون (السجل + التعديل + كشف الحساب + الحذف) -->
+<div class="modal" id="profileModal">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h2 id="mTitle">ملف الزبون</h2>
+            <button class="btn-close" onclick="closeModal()">إغلاق ✖</button>
+        </div>
+
+        <div class="profile-edit">
+            <input type="text" id="editName" placeholder="اسم الزبون">
+            <input type="tel" id="editPhone" placeholder="رقم الواتساب">
+            <button class="btn-act c-deliv" onclick="saveProfile()">💾 حفظ الاسم/الرقم</button>
+        </div>
+
+        <div class="profile-actions">
+            <button class="btn-act c-wa" id="btnStatement" style="flex:1; padding:11px;">📄 إرسال كشف الحساب واتساب</button>
+            <button class="btn-act" style="background:#dc3545; padding:11px;" onclick="deleteCurrentCustomer()">🗑️ حذف الزبون</button>
+        </div>
+
+        <div id="mSummary" style="margin-bottom:10px; font-size:14.5px; font-weight:bold; color:#333;"></div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الحركة</th>
+                        <th>الجرات</th>
+                        <th>المطلوب</th>
+                        <th>المدفوع</th>
+                    </tr>
+                </thead>
+                <tbody id="mHistory"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // دمج البيانات القديمة تلقائياً إن وجدت
+    let customers = JSON.parse(localStorage.getItem('gasShopCustomersV3')) || [];
+    let filter = 'all';
+    let activeId = null;
+
+    function save() {
+        localStorage.setItem('gasShopCustomersV3', JSON.stringify(customers));
+        const dl = document.getElementById('namesList');
+        dl.innerHTML = customers.map(c => `<option value="${c.name}">`).join('');
+    }
+
+    const cleanName = s => s.trim().replace(/\s+/g, ' ');
+    const nowTime = () => {
+        const d = new Date();
+        return d.toLocaleDateString('ar-SY') + ' ' + d.toLocaleTimeString('ar-SY', {hour:'2-digit', minute:'2-digit'});
+    };
+
+    function fillPhone() {
+        const n = cleanName(document.getElementById('inName').value).toLowerCase();
+        const found = customers.find(c => c.name.toLowerCase() === n);
+        if (found && found.phone) document.getElementById('inPhone').value = found.phone;
+    }
+
+    function sendWA(phone, text) {
+        let p = phone.replace(/\D/g, '');
+        if (p.startsWith('09') && p.length === 10) p = '963' + p.slice(1);
+        else if (p.startsWith('00')) p = p.slice(2);
+        const msg = encodeURIComponent(text);
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            window.location.href = `whatsapp://send?phone=${p}&text=${msg}`;
+        } else {
+            window.open(`https://wa.me/${p}?text=${msg}`, '_blank');
+        }
+    }
+
+    function addEntry() {
+        const name = cleanName(document.getElementById('inName').value);
+        const phone = document.getElementById('inPhone').value.trim();
+        const count = parseInt(document.getElementById('inCount').value);
+        const total = parseFloat(document.getElementById('inTotal').value);
+        const paid = parseFloat(document.getElementById('inPaid').value);
+
+        if (!name || isNaN(count) || count <= 0 || isNaN(total) || total < 0 || isNaN(paid) || paid < 0) {
+            return alert("يرجى تعبئة الاسم، عدد الجرات، الحساب، والمدفوع بشكل صحيح.");
+        }
+
+        const t = nowTime();
+        let c = customers.find(x => x.name.toLowerCase() === name.toLowerCase());
+
+        if (c) {
+            if (phone) c.phone = phone;
+            c.remainingCylinders += count;
+            c.totalBilled += total;
+            c.totalPaid += paid;
+            c.lastActivity = t;
+            c.history.unshift({ date: t, type: 'in', typeLabel: 'استلام فارغ', cylinders: `+${count}`, billed: total, paid: paid });
+        } else {
+            c = {
+                id: Date.now(),
+                name, phone,
+                remainingCylinders: count,
+                totalBilled: total,
+                totalPaid: paid,
+                lastActivity: t,
+                history: [{ date: t, type: 'in', typeLabel: 'استلام فارغ', cylinders: `+${count}`, billed: total, paid: paid }]
+            };
+        }
+
+        customers = [c, ...customers.filter(x => x.id !== c.id)];
+        save();
+        render();
+
+        ['inName', 'inPhone', 'inCount', 'inTotal', 'inPaid'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function quickFill(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('inName').value = c.name;
+        document.getElementById('inPhone').value = c.phone || '';
+        document.getElementById('inCount').focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deliver(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        let q = prompt(`الزبون: ${c.name}\nالمتبقي له: ${c.remainingCylinders} جرة\nكم جرة ممتلئة ستسلمه الآن؟`, c.remainingCylinders);
+        if (q === null) return;
+        q = parseInt(q);
+        if (isNaN(q) || q <= 0 || q > c.remainingCylinders) return alert("عدد غير صحيح!");
+
+        const t = nowTime();
+        c.remainingCylinders -= q;
+        c.lastActivity = t;
+        c.history.unshift({ date: t, type: 'out', typeLabel: 'تسليم ممتلئ', cylinders: `-${q}`, billed: 0, paid: 0 });
+        save();
+        render();
+    }
+
+    function payDebt(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        const debt = c.totalBilled - c.totalPaid;
+        let p = prompt(`الزبون: ${c.name}\nالدين المتبقي: ${debt}\nكم دفع الآن؟`, debt > 0 ? debt : '');
+        if (p === null) return;
+        p = parseFloat(p);
+        if (isNaN(p) || p <= 0) return alert("مبلغ غير صحيح!");
+
+        const t = nowTime();
+        c.totalPaid += p;
+        c.lastActivity = t;
+        c.history.unshift({ date: t, type: 'pay', typeLabel: 'دفعة مالية', cylinders: '-', billed: 0, paid: p });
+        save();
+        render();
+    }
+
+    function notifyReady(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c || !c.phone) return;
+        const debt = c.totalBilled - c.totalPaid;
+        let msg = `مرحباً ${c.name}، جرات الغاز الخاصة بك (${c.remainingCylinders} جرة) قد وصلت وهي جاهزة للاستلام.`;
+        if (debt > 0) msg += ` (المتبقي من الحساب: ${debt.toLocaleString()})`;
+        sendWA(c.phone, msg);
+    }
+
+    function openProfile(id) {
+        const c = customers.find(x => x.id === id);
+        if (!c) return;
+        activeId = id;
+        const debt = c.totalBilled - c.totalPaid;
+
+        document.getElementById('mTitle').innerText = `ملف: ${c.name}`;
+        document.getElementById('editName').value = c.name;
+        document.getElementById('editPhone').value = c.phone || '';
+        document.getElementById('mSummary').innerText = `إجمالي الحساب: ${c.totalBilled.toLocaleString()} | المدفوع: ${c.totalPaid.toLocaleString()} | الدين المتبقي: ${debt.toLocaleString()}`;
+
+        const stBtn = document.getElementById('btnStatement');
+        stBtn.style.display = c.phone ? 'inline-block' : 'none';
+        stBtn.onclick = () => {
+            let msg = `📋 *كشف حساب: ${c.name}*\n`;
+            msg += `• الجرات المتبقية: *${c.remainingCylinders}*\n`;
+            msg += `• إجمالي الحساب: ${c.totalBilled.toLocaleString()}\n`;
+            msg += `• المدفوع: ${c.totalPaid.toLocaleString()}\n`;
+            msg += `• المتبقي (دين): *${debt.toLocaleString()}*\n──────────\n`;
+            c.history.slice(0, 12).forEach((h, i) => {
+                let d = [];
+                if (h.cylinders !== '-') d.push(`جرات(${h.cylinders})`);
+                if (h.billed > 0) d.push(`حساب:${h.billed.toLocaleString()}`);
+                if (h.paid > 0) d.push(`دفع:${h.paid.toLocaleString()}`);
+                msg += `${i+1}. [${h.date}] ${h.typeLabel} ${d.join(' ')}
+`;
+            });
+            sendWA(c.phone, msg);
+        };
+
+        document.getElementById('mHistory').innerHTML = c.history.map(h => {
+            const cls = h.type === 'out' ? 't-out' : (h.type === 'pay' ? 't-pay' : 't-in');
+            return `<tr>
+                <td dir="ltr" style="font-size:13px">${h.date}</td>
+                <td><span class="op-tag ${cls}">${h.typeLabel}</span></td>
+                <td><strong>${h.cylinders}</strong></td>
+                <td>${h.billed > 0 ? h.billed.toLocaleString() : '-'}</td>
+                <td>${h.paid > 0 ? h.paid.toLocaleString() : '-'}</td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('profileModal').style.display = 'flex';
+    }
+
+    function saveProfile() {
+        const c = customers.find(x => x.id === activeId);
+        if (!c) return;
+        const newName = cleanName(document.getElementById('editName').value);
+        const newPhone = document.getElementById('editPhone').value.trim();
+        if (!newName) return alert("الاسم مطلوب!");
+        if (customers.some(x => x.id !== activeId && x.name.toLowerCase() === newName.toLowerCase())) {
+            return alert("هذا الاسم موجود لزبون آخر!");
+        }
+        c.name = newName;
+        c.phone = newPhone;
+        save();
+        render();
+        openProfile(activeId);
+        alert("تم حفظ التعديل.");
+    }
+
+    function deleteCurrentCustomer() {
+        const c = customers.find(x => x.id === activeId);
+        if (!c) return;
+        if (confirm(`حذف حساب "${c.name}" نهائياً؟`)) {
+            customers = customers.filter(x => x.id !== activeId);
+            save();
+            render();
+            closeModal();
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('profileModal').style.display = 'none';
+        activeId = null;
+    }
+
+    function setFilter(f) {
+        filter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(f === 'all' ? 'fAll' : (f === 'wait' ? 'fWait' : 'fDebt')).classList.add('active');
+        render();
+    }
+
+    function render() {
+        const q = document.getElementById('search').value.toLowerCase();
+        let stCyls = 0, stWait = 0, stDebt = 0, stPaid = 0, cDebt = 0;
+
+        customers.forEach(c => {
+            const debt = c.totalBilled - c.totalPaid;
+            stCyls += c.remainingCylinders;
+            stPaid += c.totalPaid;
+            if (debt > 0) { stDebt += debt; cDebt++; }
+            if (c.remainingCylinders > 0) stWait++;
+        });
+
+        document.getElementById('stCyls').innerText = stCyls;
+        document.getElementById('stWait').innerText = stWait;
+        document.getElementById('stDebt').innerText = stDebt.toLocaleString();
+        document.getElementById('stPaid').innerText = stPaid.toLocaleString();
+        document.getElementById('cAll').innerText = customers.length;
+        document.getElementById('cWait').innerText = stWait;
+        document.getElementById('cDebt').innerText = cDebt;
+
+        const rows = customers.filter(c => {
+            const debt = c.totalBilled - c.totalPaid;
+            if (filter === 'wait' && c.remainingCylinders <= 0) return false;
+            if (filter === 'debt' && debt <= 0) return false;
+            return c.name.toLowerCase().includes(q) || (c.phone && c.phone.includes(q));
+        }).map(c => {
+            const debt = c.totalBilled - c.totalPaid;
+            const clear = c.remainingCylinders === 0 && debt <= 0;
+            return `<tr class="${clear ? 'all-clear' : ''}">
+                <td><strong>${c.name}</strong><div style="font-size:12px;color:#666" dir="ltr">${c.phone || ''}</div></td>
+                <td>${c.remainingCylinders > 0 ? `<span class="badge-cyl">${c.remainingCylinders} جرة</span>` : `<span class="badge-ok">0 (مستلم)</span>`}</td>
+                <td>${debt > 0 ? `<span class="badge-debt">${debt.toLocaleString()}</span>` : `<span class="badge-ok">خالص</span>`}</td>
+                <td dir="ltr" style="font-size:12.5px;color:#555">${c.lastActivity}</td>
+                <td>
+                    <div class="actions-cell">
+                        <button class="btn-act c-add" onclick="quickFill(${c.id})">+ جرات</button>
+                        ${c.remainingCylinders > 0 ? `<button class="btn-act c-deliv" onclick="deliver(${c.id})">تسليم</button>` : ''}
+                        ${debt > 0 ? `<button class="btn-act c-pay" onclick="payDebt(${c.id})">دفعة</button>` : ''}
+                        ${c.phone ? `<button class="btn-act c-wa" onclick="notifyReady(${c.id})">واتساب 📲</button>` : ''}
+                        <button class="btn-act c-more" onclick="openProfile(${c.id})">السجل / تعديل ⚙️</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('tbody').innerHTML = rows || `<tr><td colspan="5" style="padding:20px;color:#777">لا توجد سجلات مطابقة</td></tr>`;
+    }
+
+    function exportData() {
+        const a = document.createElement('a');
+        a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(customers, null, 2));
+        a.download = `دفتر_الغاز_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    function importData(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+            try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) { customers = data; save(); render(); alert("تمت الاستعادة بنجاح!"); }
+            } catch { alert("ملف غير صالح."); }
+        };
+        r.readAsText(f);
+    }
+
+    save();
+    render();
+</script>
+</body>
+</html>
